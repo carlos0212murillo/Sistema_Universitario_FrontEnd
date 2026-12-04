@@ -1,5 +1,6 @@
 /**
  * Aplica el tema guardado en localStorage antes de pintar la interfaz
+ * (solo se guarda la preferencia de tema; los datos viven en la base de datos)
  */
 (function inicializarTema() {
   const temaGuardado = localStorage.getItem("temaSistema") || "light";
@@ -12,22 +13,16 @@
 function renderizarNavegacionEstudiante(seccionActiva = "inicio") {
   const menuItems = [
     { id: "inicio", label: "Inicio", icono: "bi-grid", ruta: "./panel-estudiante.html" },
-    { id: "perfil", label: "Mi perfil", icono: "bi-person", ruta: "#" },
-    { id: "registro", label: "Registro académico", icono: "bi-mortarboard", ruta: "#" },
-    { id: "materias", label: "Mis materias", icono: "bi-book", ruta: "./forma-03.html" },
-    { id: "matricula", label: "Matrícula", icono: "bi-clipboard-check", ruta: "./oferta-academica.html" },
-    { id: "pagos", label: "Pagos y facturas", icono: "bi-wallet2", ruta: "#" },
-    { id: "calendario", label: "Calendario", icono: "bi-calendar3", ruta: "#" },
-    { id: "documentos", label: "Documentos", icono: "bi-file-earmark-text", ruta: "#" }
+    { id: "matricula", label: "Oferta académica", icono: "bi-clipboard-check", ruta: "./oferta-academica.html" },
+    { id: "materias", label: "Mi matrícula", icono: "bi-book", ruta: "./forma-03.html" },
+    { id: "historial", label: "Historial", icono: "bi-clock-history", ruta: "./historial.html" },
+    { id: "perfil", label: "Mi perfil", icono: "bi-person", ruta: "./perfil.html" }
   ];
 
   construirLayoutNavegacion({
     etiquetaRol: "Portal del estudiante",
     nombreRolBreadcrumb: "Estudiante",
-    nombreUsuario: "Estudiante",
-    inicialUsuario: "E",
-    rutaPerfil: "#",
-    rutaLogout: "../../index.html",
+    rutaPerfil: "./perfil.html",
     menuItems,
     seccionActiva
   });
@@ -38,42 +33,44 @@ function renderizarNavegacionEstudiante(seccionActiva = "inicio") {
  */
 function renderizarNavegacionAdmin(seccionActiva = "panel-admin") {
   const menuItems = [
-    { id: "panel-admin", label: "Resumen", icono: "bi-grid", ruta: "./panel-admin.html" },
+    { id: "panel-admin", label: "Inicio", icono: "bi-grid", ruta: "./panel-admin.html" },
     { id: "asignaturas", label: "Asignaturas", icono: "bi-journal-bookmark", ruta: "./asignaturas.html" },
     { id: "secciones", label: "Secciones", icono: "bi-mortarboard", ruta: "./secciones.html" },
     { id: "periodos", label: "Períodos", icono: "bi-calendar-range", ruta: "./periodos.html" },
-    { id: "cupos", label: "Cupos", icono: "bi-clipboard-check", ruta: "./cupos.html" },
-    { id: "reportes", label: "Reportes", icono: "bi-bar-chart-line", ruta: "./reportes.html" },
-    { id: "usuarios", label: "Usuarios", icono: "bi-people", ruta: "./usuarios.html" }
+    { id: "estudiantes", label: "Estudiantes", icono: "bi-people", ruta: "./estudiantes.html" },
+    { id: "notas", label: "Notas", icono: "bi-journal-check", ruta: "./historial.html" },
+    { id: "reportes", label: "Reportes", icono: "bi-bar-chart-line", ruta: "./reportes.html" }
   ];
 
   construirLayoutNavegacion({
     etiquetaRol: "Portal administrativo",
     nombreRolBreadcrumb: "Administrador",
-    nombreUsuario: "Administrador",
-    inicialUsuario: "A",
-    rutaPerfil: "#",
-    rutaLogout: "../../index.html",
+    rutaPerfil: null,
     menuItems,
     seccionActiva
   });
 }
 
 /**
- * Constructor base compartido de Sidebar + Topbar + Modo Claro/Oscuro
+ * Constructor base compartido de Sidebar + Topbar + Modo Claro/Oscuro.
+ * El nombre del usuario sale de la sesión real (datos que devolvió el backend al iniciar sesión).
  */
 function construirLayoutNavegacion({
   etiquetaRol,
   nombreRolBreadcrumb,
-  nombreUsuario,
-  inicialUsuario,
   rutaPerfil,
-  rutaLogout,
   menuItems,
   seccionActiva
 }) {
   const sidebarContainer = document.getElementById("sidebarContainer");
   const topbarContainer = document.getElementById("topbarContainer");
+
+  const sesion = Sesion.obtener();
+  const perfil = sesion && sesion.perfil ? sesion.perfil : null;
+  const nombreUsuario = perfil
+    ? `${perfil.nombre} ${perfil.apellido}`
+    : (sesion ? sesion.usuario.usuario : nombreRolBreadcrumb);
+  const inicialUsuario = escaparHTML(nombreUsuario.charAt(0).toUpperCase());
 
   const generarEnlacesHTML = () =>
     menuItems
@@ -116,7 +113,7 @@ function construirLayoutNavegacion({
 
       <!-- Cerrar sesión -->
       <div class="pt-3 mt-3 border-top">
-        <a href="${rutaLogout}" class="btn btn-link text-body-secondary text-decoration-none d-flex align-items-center gap-2 px-2">
+        <a href="#" data-accion="logout" class="btn btn-link text-body-secondary text-decoration-none d-flex align-items-center gap-2 px-2">
           <i class="bi bi-box-arrow-left"></i>
           <span class="small fw-semibold">Cerrar sesión</span>
         </a>
@@ -168,24 +165,16 @@ function construirLayoutNavegacion({
               <i id="iconoTema" class="bi ${esOscuro ? "bi-sun" : "bi-moon"} fs-5"></i>
             </button>
 
-            <button type="button" class="btn btn-link text-body-secondary position-relative p-1" aria-label="Notificaciones">
-              <i class="bi bi-bell fs-5"></i>
-              <span class="position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle">
-                <span class="visually-hidden">Nuevas notificaciones</span>
-              </span>
-            </button>
-
             <div class="dropdown">
               <button class="btn btn-link text-decoration-none text-body d-flex align-items-center gap-2 p-1 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="badge rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px;">
                   ${inicialUsuario}
                 </span>
-                <span class="small fw-semibold d-none d-sm-inline">${nombreUsuario}</span>
+                <span class="small fw-semibold d-none d-sm-inline">${escaparHTML(nombreUsuario)}</span>
               </button>
               <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 small">
-                <li><a class="dropdown-item" href="${rutaPerfil}"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item text-danger" href="${rutaLogout}"><i class="bi bi-box-arrow-left me-2"></i>Cerrar sesión</a></li>
+                ${rutaPerfil ? `<li><a class="dropdown-item" href="${rutaPerfil}"><i class="bi bi-person me-2"></i>Mi perfil</a></li><li><hr class="dropdown-divider"></li>` : ""}
+                <li><a class="dropdown-item text-danger" href="#" data-accion="logout"><i class="bi bi-box-arrow-left me-2"></i>Cerrar sesión</a></li>
               </ul>
             </div>
           </div>
@@ -207,4 +196,12 @@ function construirLayoutNavegacion({
       });
     }
   }
+
+  // Cerrar sesión: borra el token y vuelve al login
+  document.querySelectorAll('[data-accion="logout"]').forEach((enlace) => {
+    enlace.addEventListener("click", (evento) => {
+      evento.preventDefault();
+      Sesion.cerrar();
+    });
+  });
 }
