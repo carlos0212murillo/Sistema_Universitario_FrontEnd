@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Asignaturas | Portal Administrativo UNAH</title>
+  <title>Estudiantes | Portal Administrativo UNAH</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 </head>
@@ -15,11 +15,11 @@
       <main class="container-fluid p-4 p-lg-5" style="max-width: 1320px;">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
           <div>
-            <h1 class="h2 fw-bold text-body mb-1">Asignaturas</h1>
-            <p class="text-body-secondary small mb-0">Crea y edita las asignaturas del catálogo. No se eliminan: se desactivan.</p>
+            <h1 class="h2 fw-bold text-body mb-1">Estudiantes</h1>
+            <p class="text-body-secondary small mb-0">Las cuentas las crea la administración. Define la contraseña inicial y entrégala al estudiante.</p>
           </div>
-          <button type="button" id="btnNueva" class="btn btn-success rounded-3 px-3 py-2 small fw-semibold">
-            <i class="bi bi-plus-lg me-1"></i> Nueva asignatura
+          <button type="button" id="btnNuevo" class="btn btn-success rounded-3 px-3 py-2 small fw-semibold">
+            <i class="bi bi-person-plus me-1"></i> Nuevo estudiante
           </button>
         </div>
 
@@ -28,14 +28,13 @@
         <div class="card border rounded-4 p-4 bg-body shadow-sm">
           <div class="input-group mb-3" style="max-width: 420px;">
             <span class="input-group-text bg-body text-body-secondary border-end-0"><i class="bi bi-search"></i></span>
-            <input type="text" id="inputBuscar" class="form-control bg-body border-start-0" placeholder="Buscar por nombre o código...">
+            <input type="text" id="inputBuscar" class="form-control bg-body border-start-0" placeholder="Buscar por cuenta o nombre...">
           </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr class="text-uppercase text-body-secondary border-bottom" style="font-size: 0.72rem; letter-spacing: 0.04em;">
-                  <th>Código</th><th>Asignatura</th><th>Departamento</th>
-                  <th class="text-center">Créditos</th><th>Prerrequisitos</th>
+                  <th>Cuenta</th><th>Nombre</th><th>Carrera</th><th>Centro</th>
                   <th class="text-center">Estado</th><th class="text-end">Acciones</th>
                 </tr>
               </thead>
@@ -44,43 +43,79 @@
           </div>
         </div>
 
-        <div class="modal fade" id="modalAsignatura" tabindex="-1" aria-hidden="true">
-          <div class="modal-dialog modal-dialog-centered">
+        <!-- MODAL: CREAR ESTUDIANTE -->
+        <div class="modal fade" id="modalEstudiante" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content border-0 rounded-4 shadow">
-              <form id="formAsignatura" novalidate>
+              <form id="formEstudiante" novalidate>
                 <div class="modal-header border-bottom px-4 py-3">
-                  <h5 class="modal-title fw-bold" id="tituloModal">Nueva asignatura</h5>
+                  <h5 class="modal-title fw-bold">Nuevo estudiante</h5>
                   <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body p-4">
                   <div id="alertaModal" class="alert alert-danger d-none py-2 small" role="alert"></div>
                   <div class="row g-3">
-                    <div class="col-5">
-                      <label class="form-label small fw-semibold" for="campoCodigo">Código</label>
-                      <input type="text" id="campoCodigo" class="form-control bg-body" maxlength="20" required>
-                    </div>
-                    <div class="col-7">
-                      <label class="form-label small fw-semibold" for="campoCreditos">Créditos</label>
-                      <input type="number" id="campoCreditos" class="form-control bg-body" min="1" max="12" required>
-                    </div>
-                    <div class="col-12">
+                    <div class="col-12 col-md-6">
                       <label class="form-label small fw-semibold" for="campoNombre">Nombre</label>
-                      <input type="text" id="campoNombre" class="form-control bg-body" maxlength="120" required>
+                      <input type="text" id="campoNombre" class="form-control bg-body" maxlength="60" required>
                     </div>
-                    <div class="col-12">
-                      <label class="form-label small fw-semibold" for="campoDepartamento">Departamento</label>
-                      <select id="campoDepartamento" class="form-select bg-body" required></select>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label small fw-semibold" for="campoApellido">Apellido</label>
+                      <input type="text" id="campoApellido" class="form-control bg-body" maxlength="60" required>
                     </div>
-                    <div class="col-12">
-                      <label class="form-label small fw-semibold" for="campoRequisitos">Prerrequisitos</label>
-                      <select id="campoRequisitos" class="form-select bg-body" multiple size="5"></select>
-                      <div class="form-text">Mantén Ctrl (o Cmd) para elegir varias. Sin selección = sin prerrequisitos.</div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label small fw-semibold" for="campoCuenta">Número de cuenta</label>
+                      <input type="text" id="campoCuenta" class="form-control bg-body" maxlength="20" required>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label small fw-semibold" for="campoCorreo">Correo</label>
+                      <input type="email" id="campoCorreo" class="form-control bg-body" maxlength="100" required>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label small fw-semibold" for="campoCarrera">Carrera</label>
+                      <select id="campoCarrera" class="form-select bg-body" required></select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label small fw-semibold" for="campoCentro">Centro universitario</label>
+                      <select id="campoCentro" class="form-select bg-body" required></select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label small fw-semibold" for="campoTelefono">Teléfono (opcional)</label>
+                      <input type="text" id="campoTelefono" class="form-control bg-body" maxlength="20">
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label small fw-semibold" for="campoPassword">Contraseña inicial</label>
+                      <input type="text" id="campoPassword" class="form-control bg-body" minlength="6" autocomplete="off" required>
+                      <div class="form-text">Mínimo 6 caracteres. Se muestra para que puedas entregársela al estudiante.</div>
                     </div>
                   </div>
                 </div>
                 <div class="modal-footer border-top px-4 py-3">
                   <button type="button" class="btn btn-outline-secondary rounded-3 small fw-semibold" data-bs-dismiss="modal">Cancelar</button>
-                  <button type="submit" id="btnGuardar" class="btn btn-success rounded-3 px-4 small fw-semibold">Guardar</button>
+                  <button type="submit" id="btnGuardar" class="btn btn-success rounded-3 px-4 small fw-semibold">Crear estudiante</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODAL: RESTABLECER CONTRASEÑA -->
+        <div class="modal fade" id="modalPassword" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+              <form id="formPassword" novalidate>
+                <div class="modal-header border-bottom px-4 py-3">
+                  <h5 class="modal-title fw-bold">Restablecer contraseña</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                  <div id="alertaModalPassword" class="alert alert-danger d-none py-2 small" role="alert"></div>
+                  <p class="small mb-3">Nueva contraseña para <strong id="nombrePassword"></strong>.</p>
+                  <input type="text" id="campoNuevaPassword" class="form-control bg-body" minlength="6" autocomplete="off" placeholder="Mínimo 6 caracteres" required>
+                </div>
+                <div class="modal-footer border-top px-4 py-3">
+                  <button type="button" class="btn btn-outline-secondary rounded-3 small fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                  <button type="submit" id="btnGuardarPassword" class="btn btn-success rounded-3 px-4 small fw-semibold">Guardar</button>
                 </div>
               </form>
             </div>
@@ -93,6 +128,6 @@
   <script src="../../js/config.js?v=3"></script>
   <script src="../../js/utils/api.js?v=3"></script>
   <script src="../../js/utils/navbar.js?v=3"></script>
-  <script src="../../js/pages/admin/asignaturas.js?v=3"></script>
+  <script src="../../js/pages/admin/estudiantes.js?v=3"></script>
 </body>
 </html>

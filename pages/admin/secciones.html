@@ -3,299 +3,121 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gestión de Secciones | Portal Administrativo UNAH</title>
-
-  <!-- Bootstrap 5 Oficial -->
+  <title>Secciones | Portal Administrativo UNAH</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 </head>
 <body class="bg-body-tertiary">
-
   <div class="d-flex min-vh-100">
-    <!-- Barra lateral administrativa -->
     <div id="sidebarContainer"></div>
-
-    <!-- Área de contenido principal -->
     <div class="flex-grow-1 d-flex flex-column min-w-0">
-      <!-- Barra superior -->
       <div id="topbarContainer"></div>
-
       <main class="container-fluid p-4 p-lg-5" style="max-width: 1320px;">
-
-        <!-- ENCABEZADO -->
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
           <div>
-            <p class="text-uppercase text-body-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.04em;">
-              PROGRAMACIÓN ACADÉMICA · PERÍODO 2027-I
-            </p>
             <h1 class="h2 fw-bold text-body mb-1">Secciones</h1>
-            <p class="text-body-secondary small mb-0">
-              Crea y administra horarios, docentes, aulas y disponibilidad de secciones por período.
-            </p>
+            <p class="text-body-secondary small mb-0">Administra las secciones, docentes, horarios y cupos de cada período.</p>
           </div>
-
           <div class="d-flex align-items-center gap-2">
-            <select id="selectPeriodoSecciones" class="form-select bg-body border rounded-3 small fw-semibold" style="width: auto;">
-              <option value="2027-I" selected>2027-I</option>
-              <option value="2026-II">2026-II</option>
-            </select>
-
-            <button type="button" id="btnAbrirNuevaSeccion" class="btn btn-success rounded-3 px-4 py-2 small fw-semibold d-flex align-items-center gap-2">
-              <i class="bi bi-plus-lg"></i>
-              <span>Nueva sección</span>
+            <select id="selectPeriodo" class="form-select bg-body fw-semibold" style="width: auto;" aria-label="Período"></select>
+            <button type="button" id="btnNueva" class="btn btn-success rounded-3 px-3 py-2 small fw-semibold text-nowrap">
+              <i class="bi bi-plus-lg me-1"></i> Nueva sección
             </button>
           </div>
         </div>
 
-        <!-- ALERTA DINÁMICA -->
-        <div id="alertaSecciones" class="alert d-none alert-dismissible fade show py-2 small mb-4" role="alert">
-          <span id="textoAlertaSecciones"></span>
-          <button type="button" class="btn-close btn-sm" aria-label="Cerrar" onclick="document.getElementById('alertaSecciones').classList.add('d-none')"></button>
-        </div>
+        <div id="alertaPagina" class="alert d-none" role="alert"></div>
 
-        <!-- RESUMEN RÁPIDO (3 TARJETAS) -->
-        <div class="row g-3 mb-4">
-          <div class="col-12 col-md-4">
-            <div class="card border rounded-4 p-3 px-4 h-100 bg-body shadow-sm">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="text-body-secondary small fw-semibold">Secciones programadas</span>
-                <i class="bi bi-mortarboard text-body-secondary"></i>
-              </div>
-              <div class="h3 fw-bold text-body mb-0" id="kpiTotalSecciones">0</div>
-            </div>
-          </div>
-
-          <div class="col-12 col-md-4">
-            <div class="card border rounded-4 p-3 px-4 h-100 bg-body shadow-sm">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="text-body-secondary small fw-semibold">Secciones activas</span>
-                <i class="bi bi-check-circle text-success"></i>
-              </div>
-              <div class="h3 fw-bold text-success mb-0" id="kpiSeccionesActivas">0</div>
-            </div>
-          </div>
-
-          <div class="col-12 col-md-4">
-            <div class="card border rounded-4 p-3 px-4 h-100 bg-body shadow-sm">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="text-body-secondary small fw-semibold">Secciones inactivas</span>
-                <i class="bi bi-slash-circle text-secondary"></i>
-              </div>
-              <div class="h3 fw-bold text-body-secondary mb-0" id="kpiSeccionesInactivas">0</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TABLA CRUD DE SECCIONES -->
         <div class="card border rounded-4 p-4 bg-body shadow-sm">
-          <!-- Filtros y búsqueda -->
-          <div class="row g-2 align-items-center mb-4">
-            <div class="col-12 col-md-5">
-              <div class="input-group">
-                <span class="input-group-text bg-body text-body-secondary border-end-0">
-                  <i class="bi bi-search"></i>
-                </span>
-                <input
-                  type="text"
-                  id="inputBuscarSeccion"
-                  class="form-control bg-body border-start-0 small"
-                  placeholder="Buscar por asignatura, código, sección o docente..."
-                >
-              </div>
-            </div>
-
-            <div class="col-12 col-sm-6 col-md-3">
-              <select id="filtroModalidadSeccion" class="form-select bg-body small">
-                <option value="Todas" selected>Todas las modalidades</option>
-                <option value="Presencial">Presencial</option>
-                <option value="Virtual">Virtual</option>
-              </select>
-            </div>
-
-            <div class="col-12 col-sm-6 col-md-2">
-              <select id="filtroEstadoSeccion" class="form-select bg-body small">
-                <option value="todos" selected>Estado: todos</option>
-                <option value="Activa">Activas</option>
-                <option value="Inactiva">Inactivas</option>
-              </select>
-            </div>
-
-            <div class="col-12 col-md-2 text-md-end">
-              <span class="text-body-secondary small fw-semibold" id="contadorResultadosSecciones">0 secciones</span>
-            </div>
+          <div class="input-group mb-3" style="max-width: 420px;">
+            <span class="input-group-text bg-body text-body-secondary border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" id="inputBuscar" class="form-control bg-body border-start-0" placeholder="Buscar por asignatura o código...">
           </div>
-
-          <!-- Tabla -->
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr class="text-uppercase text-body-secondary border-bottom" style="font-size: 0.72rem; letter-spacing: 0.04em;">
-                  <th style="width: 24%;">Asignatura</th>
-                  <th class="text-center" style="width: 9%;">Sección</th>
-                  <th style="width: 20%;">Docente</th>
-                  <th style="width: 19%;">Horario / Aula</th>
-                  <th class="text-center" style="width: 10%;">Ocupación</th>
-                  <th class="text-center" style="width: 8%;">Estado</th>
-                  <th class="text-end" style="width: 10%;">Acciones</th>
+                  <th>Asignatura</th><th class="text-center">Sec.</th><th>Docente</th><th>Horario</th>
+                  <th>Aula</th><th class="text-center">Matric. / Cupo</th><th class="text-center">Estado</th><th class="text-end">Acciones</th>
                 </tr>
               </thead>
-              <tbody id="tablaSeccionesBody"></tbody>
+              <tbody id="tablaBody"></tbody>
             </table>
           </div>
         </div>
 
+        <div class="modal fade" id="modalSeccion" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 rounded-4 shadow">
+              <form id="formSeccion" novalidate>
+                <div class="modal-header border-bottom px-4 py-3">
+                  <h5 class="modal-title fw-bold" id="tituloModal">Nueva sección</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                  <div id="alertaModal" class="alert alert-danger d-none py-2 small" role="alert"></div>
+                  <div class="row g-3">
+                    <div class="col-12 col-md-8">
+                      <label class="form-label small fw-semibold" for="campoClase">Asignatura</label>
+                      <select id="campoClase" class="form-select bg-body" required></select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <label class="form-label small fw-semibold" for="campoNumero">Número de sección</label>
+                      <input type="text" id="campoNumero" class="form-control bg-body" maxlength="10" placeholder="Ej. 0800" required>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label small fw-semibold" for="campoPeriodo">Período</label>
+                      <select id="campoPeriodo" class="form-select bg-body" required></select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label small fw-semibold" for="campoMaestro">Docente</label>
+                      <select id="campoMaestro" class="form-select bg-body" required></select>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label small fw-semibold d-block">Días</label>
+                      <div id="checksDias" class="d-flex flex-wrap gap-3"></div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label small fw-semibold" for="campoHoraInicio">Hora inicio</label>
+                      <input type="time" id="campoHoraInicio" class="form-control bg-body" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label small fw-semibold" for="campoHoraFin">Hora fin</label>
+                      <input type="time" id="campoHoraFin" class="form-control bg-body" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label small fw-semibold" for="campoAula">Aula</label>
+                      <input type="text" id="campoAula" class="form-control bg-body" maxlength="30" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label small fw-semibold" for="campoModalidad">Modalidad</label>
+                      <select id="campoModalidad" class="form-select bg-body">
+                        <option value="presencial">Presencial</option>
+                        <option value="virtual">Virtual</option>
+                        <option value="semipresencial">Semipresencial</option>
+                      </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label small fw-semibold" for="campoMaximo">Cupo máximo</label>
+                      <input type="number" id="campoMaximo" class="form-control bg-body" min="1" required>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer border-top px-4 py-3">
+                  <button type="button" class="btn btn-outline-secondary rounded-3 small fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                  <button type="submit" id="btnGuardar" class="btn btn-success rounded-3 px-4 small fw-semibold">Guardar</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL: CREAR / EDITAR SECCIÓN                                           -->
-  <!-- ======================================================================= -->
-  <div class="modal fade" id="modalFormSeccion" tabindex="-1" aria-labelledby="tituloModalSeccion" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content border-0 rounded-4 shadow">
-        <form id="formSeccion" novalidate>
-          <div class="modal-header border-bottom px-4 py-3">
-            <h5 class="modal-title fw-bold text-body" id="tituloModalSeccion">Nueva sección</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-          </div>
-
-          <div class="modal-body p-4">
-            <input type="hidden" id="seccionIdEdicion">
-
-            <!-- Alerta interna de validación (choques de aula/docente/horas) -->
-            <div id="alertaModalSeccion" class="alert alert-danger d-none py-2 small mb-3" role="alert"></div>
-
-            <div class="row g-3">
-              <!-- Asignatura -->
-              <div class="col-12 col-md-8">
-                <label for="selectAsignaturaModal" class="form-label small fw-semibold text-body">Asignatura <span class="text-danger">*</span></label>
-                <select id="selectAsignaturaModal" class="form-select bg-body" required></select>
-              </div>
-
-              <!-- Código de sección -->
-              <div class="col-12 col-md-4">
-                <label for="inputCodigoSeccion" class="form-label small fw-semibold text-body">Código de sección <span class="text-danger">*</span></label>
-                <input type="text" id="inputCodigoSeccion" class="form-control bg-body" placeholder="Ej. 0800" maxlength="6" required>
-              </div>
-
-              <!-- Docente -->
-              <div class="col-12 col-md-6">
-                <label for="inputDocenteSeccion" class="form-label small fw-semibold text-body">Docente asignado <span class="text-danger">*</span></label>
-                <input type="text" id="inputDocenteSeccion" class="form-control bg-body" placeholder="Ej. Ing. Carlos Alberto López" required>
-              </div>
-
-              <!-- Modalidad -->
-              <div class="col-12 col-sm-6 col-md-3">
-                <label for="selectModalidadModal" class="form-label small fw-semibold text-body">Modalidad <span class="text-danger">*</span></label>
-                <select id="selectModalidadModal" class="form-select bg-body" required>
-                  <option value="Presencial" selected>Presencial</option>
-                  <option value="Virtual">Virtual</option>
-                </select>
-              </div>
-
-              <!-- Aula -->
-              <div class="col-12 col-sm-6 col-md-3">
-                <label for="inputAulaSeccion" class="form-label small fw-semibold text-body">Aula / Lab <span class="text-danger">*</span></label>
-                <input type="text" id="inputAulaSeccion" class="form-control bg-body" placeholder="Ej. Aula 303" required>
-              </div>
-
-              <!-- Días de clase (Checkboxes) -->
-              <div class="col-12">
-                <label class="form-label small fw-semibold text-body d-block mb-2">Días de clase <span class="text-danger">*</span></label>
-                <div class="d-flex flex-wrap gap-3">
-                  <div class="form-check">
-                    <input class="form-check-input check-dia-seccion" type="checkbox" value="Lun" id="diaLun">
-                    <label class="form-check-label small" for="diaLun">Lunes</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input check-dia-seccion" type="checkbox" value="Mar" id="diaMar">
-                    <label class="form-check-label small" for="diaMar">Martes</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input check-dia-seccion" type="checkbox" value="Mie" id="diaMie">
-                    <label class="form-check-label small" for="diaMie">Miércoles</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input check-dia-seccion" type="checkbox" value="Jue" id="diaJue">
-                    <label class="form-check-label small" for="diaJue">Jueves</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input check-dia-seccion" type="checkbox" value="Vie" id="diaVie">
-                    <label class="form-check-label small" for="diaVie">Viernes</label>
-                  </div>
-                  <div class="form-check">
-                    <input class="form-check-input check-dia-seccion" type="checkbox" value="Sab" id="diaSab">
-                    <label class="form-check-label small" for="diaSab">Sábado</label>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Hora inicio -->
-              <div class="col-12 col-sm-4">
-                <label for="selectHoraInicio" class="form-label small fw-semibold text-body">Hora inicio <span class="text-danger">*</span></label>
-                <select id="selectHoraInicio" class="form-select bg-body" required></select>
-              </div>
-
-              <!-- Hora fin -->
-              <div class="col-12 col-sm-4">
-                <label for="selectHoraFin" class="form-label small fw-semibold text-body">Hora fin <span class="text-danger">*</span></label>
-                <select id="selectHoraFin" class="form-select bg-body" required></select>
-              </div>
-
-              <!-- Cupo máximo -->
-              <div class="col-12 col-sm-4">
-                <label for="inputCupoSeccion" class="form-label small fw-semibold text-body">Cupo inicial <span class="text-danger">*</span></label>
-                <input type="number" id="inputCupoSeccion" class="form-control bg-body" min="5" max="100" value="30" required>
-                <div class="form-text small" id="textoAyudaCupo">Mínimo 5 estudiantes.</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer border-top px-4 py-3">
-            <button type="button" class="btn btn-outline-secondary rounded-3 small fw-semibold" data-bs-dismiss="modal">Cancelar</button>
-            <button type="submit" class="btn btn-success rounded-3 px-4 small fw-semibold">Guardar sección</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL: CONFIRMAR ACTIVAR / DESACTIVAR SECCIÓN                           -->
-  <!-- ======================================================================= -->
-  <div class="modal fade" id="modalEstadoSeccion" tabindex="-1" aria-labelledby="tituloModalEstadoSec" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 rounded-4 shadow">
-        <div class="modal-header border-bottom-0 pb-0">
-          <h5 class="modal-title fw-bold text-body" id="tituloModalEstadoSec">Cambiar estado de sección</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <p class="text-body-secondary small mb-3" id="mensajeModalEstadoSec"></p>
-          <div class="border rounded-3 p-3 bg-body-tertiary small" id="detalleSeccionEstado"></div>
-        </div>
-        <div class="modal-footer border-top-0 pt-0">
-          <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" id="btnConfirmarEstadoSec" class="btn btn-warning btn-sm rounded-3 px-3 fw-semibold">
-            Confirmar cambio
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bootstrap 5 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  <!-- Navegación compartida -->
-  <script src="../../js/utils/navbar.js"></script>
-  <!-- Lógica de gestión de secciones -->
-  <script src="../../js/pages/admin/secciones.js"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      renderizarNavegacionAdmin("secciones");
-    });
-  </script>
+  <script src="../../js/config.js?v=3"></script>
+  <script src="../../js/utils/api.js?v=3"></script>
+  <script src="../../js/utils/navbar.js?v=3"></script>
+  <script src="../../js/pages/admin/secciones.js?v=3"></script>
 </body>
 </html>
